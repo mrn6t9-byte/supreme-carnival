@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MN X NAIM | DASH LIVE PLAYER</title>
+
+<!-- DASH.JS -->
+<script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  background:#02090c;
+  color:#fff;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:18px;
+  font-size:26px;
+  font-weight:700;
+  color:#ff0033;
+  text-shadow:0 0 15px #ff0033;
+}
+
+/* PLAYER BOX */
+.player-wrapper{
+  max-width:900px;
+  margin:20px auto;
+  background:#000;
+  border-radius:18px;
+  box-shadow:0 0 30px rgba(0,0,0,.8);
+  padding:12px;
+}
+
+video{
+  width:100%;
+  height:auto;
+  border-radius:14px;
+  background:#000;
+}
+
+/* STATUS */
+.status{
+  text-align:center;
+  margin-top:12px;
+  font-size:16px;
+  color:#00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">MN X NAIM DASH LIVE 🔴</div>
+
+<div class="player-wrapper">
+  <video id="videoPlayer" controls autoplay playsinline></video>
+  <div class="status" id="statusText">Loading DASH stream…</div>
+</div>
+
+<script>
+(function(){
+
+  const dashUrl =
+    "https://a201aivottlinear-a.akamaihd.net/OTTB/lhr-nitro/clients/dash/enc/f60kqesunw/out/v1/a435ed7a00f947deb4369b46d8f2fb70/cenc.mpd?8";
+
+  const video = document.getElementById("videoPlayer");
+  const status = document.getElementById("statusText");
+
+  if (!dashjs.MediaPlayer().isSupported()) {
+    status.innerText = "❌ DASH not supported in this browser";
+    return;
+  }
+
+  const player = dashjs.MediaPlayer().create();
+
+  player.initialize(video, dashUrl, true);
+
+  // Stable settings
+  player.updateSettings({
+    streaming: {
+      abr: {
+        autoSwitchBitrate: {
+          video: true
+        }
+      },
+      buffer: {
+        fastSwitchEnabled: true
+      }
+    }
+  });
+
+  // EVENTS
+  player.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, function () {
+    status.innerText = "✅ DASH stream loaded (Auto Quality)";
+  });
+
+  player.on(dashjs.MediaPlayer.events.ERROR, function (e) {
+    console.error(e);
+    status.innerText = "⚠️ Stream error (DRM / Network / CORS)";
+  });
+
+})();
+</script>
+
+</body>
+</html>
